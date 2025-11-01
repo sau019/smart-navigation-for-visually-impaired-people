@@ -1,0 +1,85 @@
+# Step-by-Step Wiring Guide for the Smart Navigation System (Simplified)
+
+**Disclaimer:** Always double-check your connections before applying power. Incorrect wiring can damage your components.
+
+**Required Components:**
+- 1x NodeMCU (ESP8266) board
+- 1x ESP32-CAM (AI-THINKER model) with ESP32-CAM-MB programmer
+- 1x Ultrasonic Sensor (HC-SR04)
+- 3x Small Vibration Motors
+- 3x Push Buttons
+- Breadboard and Jumper Wires
+- Power Supply (e.g., USB power bank, batteries)
+- Motor drivers or transistors (e.g., 2N2222) for the motors. **This is critical.**
+
+---
+### **Part 1: Main Controller (NodeMCU) Assembly**
+---
+
+This is the central part of your smart device.
+
+**Step 1: Connect the Ultrasonic Sensor (HC-SR04) to the NodeMCU**
+- **HC-SR04 VCC pin** -> **Vin pin** on NodeMCU (for 5V power).
+- **HC-SR04 GND pin** -> **GND pin** on NodeMCU.
+- **HC-SR04 Trig pin** -> **D1 pin** on NodeMCU.
+- **HC-SR04 Echo pin** -> **D2 pin** on NodeMCU.
+
+**Step 2: Connect the Vibration Motors to the NodeMCU**
+*CRITICAL: Do NOT connect motors directly to the NodeMCU pins. Use a motor driver or a transistor for each motor.* The following assumes a simple NPN transistor (like 2N2222).
+
+- **For the LEFT Motor:**
+  - **NodeMCU D5 pin** -> 1k Resistor -> **Base pin** of Transistor 1.
+  - **Emitter pin** of Transistor 1 -> **GND**.
+  - **Collector pin** of Transistor 1 -> **Negative (-)** terminal of the Left Motor.
+  - **Positive (+)** terminal of the Left Motor -> **External 3.3V-5V power supply**.
+
+- **For the RIGHT Motor:**
+  - **NodeMCU D6 pin** -> 1k Resistor -> **Base pin** of Transistor 2.
+  - Connect transistor and motor as described for the Left Motor.
+
+- **For the STOP Motor:**
+  - **NodeMCU D7 pin** -> 1k Resistor -> **Base pin** of Transistor 3.
+  - Connect transistor and motor as described for the Left Motor.
+
+- **Power Note:** Ensure the GND of your external motor power supply is connected to a GND pin on the NodeMCU.
+
+**Step 3: Connect the Push Buttons to the NodeMCU**
+The code uses internal pull-up resistors, so you only need to connect the buttons to Ground.
+
+- **Toggle Button:**
+  - One leg of the button -> **D3 pin** on NodeMCU.
+  - The other leg of the button -> **GND**.
+
+- **SOS Button:**
+  - One leg of the button -> **D4 pin** on NodeMCU.
+  - The other leg of the button -> **GND**.
+
+- **Read Mode Button:**
+  - One leg of the button -> **D8 pin** on NodeMCU.
+  - The other leg of the button -> **GND**.
+
+---
+### **Part 2: Camera Module (ESP32-CAM) Setup**
+---
+
+This module is for video streaming and is separate from the NodeMCU controls.
+
+**Step 1: Powering the ESP32-CAM for Normal Operation**
+- **ESP32-CAM 5V pin** -> **5V Power Source**.
+- **ESP32-CAM GND pin** -> **GND**.
+
+**Step 2: Programming the ESP32-CAM (with MB Programmer)**
+To upload the `esp32_cam_firmware.ino` sketch:
+
+1.  **Connect Programmer:** Plug your ESP32-CAM module into the ESP32-CAM-MB board.
+2.  **Enter Flashing Mode:** Use a jumper wire to connect the **`IO0`** pin to the **`GND`** pin on the ESP32-CAM module.
+3.  **Upload:** Connect the ESP32-CAM-MB to your computer via Micro-USB and upload the sketch from the Arduino IDE.
+4.  **Run:** After uploading, **remove the jumper wire** from IO0 and GND, then press the `RST` button on the programmer board.
+
+---
+### **Final Assembly Check**
+---
+
+1.  **Common Ground:** Confirm that the GND of the NodeMCU, the ESP32-CAM, and any external power supplies are all connected together.
+2.  **Power:** Ensure each board is receiving the correct voltage.
+3.  **Review:** Read through the steps one last time before plugging anything in.
